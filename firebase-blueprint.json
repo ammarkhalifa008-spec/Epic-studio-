@@ -1,0 +1,109 @@
+{
+  "entities": {
+    "PlayerSave": {
+      "title": "PlayerSave",
+      "description": "Persistent cloud save for a player's coins, unlocked characters, skins, bundles, best score, and selected loadout.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "description": "Firebase Auth UID owning this save document.",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "bestScore": {
+          "type": "integer",
+          "description": "Highest run score achieved by the player."
+        },
+        "totalCoins": {
+          "type": "integer",
+          "description": "Saved gold coin balance available to unlock characters, skins, and bundles."
+        },
+        "unlockedIds": {
+          "type": "array",
+          "description": "List of unlocked character IDs (max 41)."
+        },
+        "unlockedSkins": {
+          "type": "array",
+          "description": "List of unlocked skin IDs (max 22)."
+        },
+        "unlockedBundles": {
+          "type": "array",
+          "description": "List of unlocked bundle IDs (max 6)."
+        },
+        "selectedCharacter": {
+          "type": "string",
+          "description": "Last selected character ID.",
+          "enum": ["ammar", "hamza", "farhan", "aban", "ahmed", "zain", "bilal", "saad", "tariq", "yusuf", "omar", "ali", "rayyan", "rehan", "daniyal", "ayan", "rafik", "samsuddin", "usman", "faizan", "imran", "salman", "arham", "zaid", "hasan", "sohail", "junaid", "faisal", "wasim", "adnan", "kabir", "kamran", "nabeel", "rizwan", "shakir", "taha", "uzair", "waqar", "yash", "musa", "pappu_og"],
+          "maxLength": 16
+        },
+        "selectedSkin": {
+          "type": "string",
+          "description": "Last selected skin ID.",
+          "enum": ["default", "purple_skin", "cyber_mint", "toxic_lime", "rose_quartz", "arctic_wolf", "volcanic_ash", "midnight_gold", "shadow_neon", "crimson_blaze", "ocean_frost", "emerald_vip", "galaxy_void", "sunset_flare", "hyper_magenta", "electric_cyan", "solar_volt", "dragon_jade", "phoenix_ember", "void_prism", "special_diamond", "gold_champion"],
+          "maxLength": 24
+        },
+        "selectedMap": {
+          "type": "string",
+          "description": "Last selected map ID.",
+          "enum": ["city", "snow", "rain", "highway", "jungle"],
+          "maxLength": 12
+        },
+        "totalDistance": {
+          "type": "integer",
+          "description": "Cumulative distance run in meters across all completed runs."
+        },
+        "totalGemsCollected": {
+          "type": "integer",
+          "description": "Cumulative purple gems collected across all runs."
+        },
+        "totalGoldCollected": {
+          "type": "integer",
+          "description": "Cumulative gold coins picked up across all runs."
+        },
+        "totalRuns": {
+          "type": "integer",
+          "description": "Cumulative number of completed runs."
+        },
+        "claimedAchievements": {
+          "type": "array",
+          "description": "List of claimed achievement IDs (max 12)."
+        },
+        "schemaVersion": {
+          "type": "integer",
+          "description": "Save schema version for safe forward migrations."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the cloud save was first created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of the latest cloud save update."
+        }
+      },
+      "required": [
+        "ownerId",
+        "bestScore",
+        "totalCoins",
+        "unlockedIds",
+        "unlockedSkins",
+        "unlockedBundles",
+        "selectedCharacter",
+        "selectedSkin",
+        "selectedMap",
+        "schemaVersion",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/playerSaves/{userId}": {
+      "schema": { "$ref": "#/entities/PlayerSave" },
+      "description": "Private per-user cloud save document storing Fun Run coins, character/skin/bundle unlocks, high score, and loadout."
+    }
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "name": "Fun Run",
+  "description": "An endless 3D urban rail runner featuring Ammar, Hamza, Farhan, and Aban with purple-coin special powers.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

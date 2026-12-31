@@ -1,0 +1,180 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() > 0 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidCharacterId(id) {
+      return id is string
+        && id.size() <= 16
+        && id in ['ammar', 'hamza', 'farhan', 'aban', 'ahmed', 'zain', 'bilal', 'saad', 'tariq', 'yusuf', 'omar', 'ali', 'rayyan', 'rehan', 'daniyal', 'ayan', 'rafik', 'samsuddin', 'usman', 'faizan', 'imran', 'salman', 'arham', 'zaid', 'hasan', 'sohail', 'junaid', 'faisal', 'wasim', 'adnan', 'kabir', 'kamran', 'nabeel', 'rizwan', 'shakir', 'taha', 'uzair', 'waqar', 'yash', 'musa', 'pappu_og'];
+    }
+
+    function isValidSkinId(id) {
+      return id is string
+        && id.size() <= 24
+        && id in ['default', 'purple_skin', 'cyber_mint', 'toxic_lime', 'rose_quartz', 'arctic_wolf', 'volcanic_ash', 'midnight_gold', 'shadow_neon', 'crimson_blaze', 'ocean_frost', 'emerald_vip', 'galaxy_void', 'sunset_flare', 'hyper_magenta', 'electric_cyan', 'solar_volt', 'dragon_jade', 'phoenix_ember', 'void_prism', 'special_diamond', 'gold_champion'];
+    }
+
+    function isValidMapId(id) {
+      return id is string && id.size() <= 12 && id in ['city', 'snow', 'rain', 'highway', 'jungle'];
+    }
+
+    function isValidPlayerSave(data, userId) {
+      return data.keys().hasAll([
+          'ownerId',
+          'bestScore',
+          'totalCoins',
+          'unlockedIds',
+          'unlockedSkins',
+          'unlockedBundles',
+          'selectedCharacter',
+          'selectedSkin',
+          'selectedMap',
+          'schemaVersion',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId',
+          'bestScore',
+          'totalCoins',
+          'unlockedIds',
+          'unlockedSkins',
+          'unlockedBundles',
+          'selectedCharacter',
+          'selectedSkin',
+          'selectedMap',
+          'totalDistance',
+          'totalGemsCollected',
+          'totalGoldCollected',
+          'totalRuns',
+          'claimedAchievements',
+          'schemaVersion',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.ownerId is string
+        && data.ownerId.size() > 0
+        && data.ownerId.size() <= 128
+        && data.ownerId.matches('^[a-zA-Z0-9_\\-]+$')
+        && data.ownerId == userId
+        && data.ownerId == request.auth.uid
+        && data.bestScore is int
+        && data.bestScore >= 0
+        && data.bestScore <= 1000000000000
+        && data.totalCoins is int
+        && data.totalCoins >= 0
+        && data.totalCoins <= 1000000000000
+        && data.unlockedIds is list
+        && data.unlockedIds.size() >= 5
+        && data.unlockedIds.size() <= 41
+        && data.unlockedIds[0] is string
+        && data.unlockedIds.hasAll(['ammar', 'hamza', 'farhan', 'aban', 'ahmed'])
+        && data.unlockedIds.hasOnly(['ammar', 'hamza', 'farhan', 'aban', 'ahmed', 'zain', 'bilal', 'saad', 'tariq', 'yusuf', 'omar', 'ali', 'rayyan', 'rehan', 'daniyal', 'ayan', 'rafik', 'samsuddin', 'usman', 'faizan', 'imran', 'salman', 'arham', 'zaid', 'hasan', 'sohail', 'junaid', 'faisal', 'wasim', 'adnan', 'kabir', 'kamran', 'nabeel', 'rizwan', 'shakir', 'taha', 'uzair', 'waqar', 'yash', 'musa', 'pappu_og'])
+        && data.unlockedSkins is list
+        && data.unlockedSkins.size() >= 1
+        && data.unlockedSkins.size() <= 22
+        && data.unlockedSkins[0] is string
+        && data.unlockedSkins.hasAll(['default'])
+        && data.unlockedSkins.hasOnly(['default', 'purple_skin', 'cyber_mint', 'toxic_lime', 'rose_quartz', 'arctic_wolf', 'volcanic_ash', 'midnight_gold', 'shadow_neon', 'crimson_blaze', 'ocean_frost', 'emerald_vip', 'galaxy_void', 'sunset_flare', 'hyper_magenta', 'electric_cyan', 'solar_volt', 'dragon_jade', 'phoenix_ember', 'void_prism', 'special_diamond', 'gold_champion'])
+        && data.unlockedBundles is list
+        && data.unlockedBundles.size() <= 6
+        && data.unlockedBundles.hasOnly(['shadow_bundle', 'royal_bundle', 'neon_street_bundle', 'mythic_bundle', 'special_bundle', 'gold_bundle'])
+        && isValidCharacterId(data.selectedCharacter)
+        && data.selectedCharacter in data.unlockedIds
+        && isValidSkinId(data.selectedSkin)
+        && data.selectedSkin in data.unlockedSkins
+        && isValidMapId(data.selectedMap)
+        && (!('totalDistance' in data) || (data.totalDistance is int && data.totalDistance >= 0 && data.totalDistance <= 1000000000000))
+        && (!('totalGemsCollected' in data) || (data.totalGemsCollected is int && data.totalGemsCollected >= 0 && data.totalGemsCollected <= 1000000000000))
+        && (!('totalGoldCollected' in data) || (data.totalGoldCollected is int && data.totalGoldCollected >= 0 && data.totalGoldCollected <= 1000000000000))
+        && (!('totalRuns' in data) || (data.totalRuns is int && data.totalRuns >= 0 && data.totalRuns <= 1000000000000))
+        && (!('claimedAchievements' in data) || (
+          data.claimedAchievements is list
+          && data.claimedAchievements.size() <= 12
+          && (data.claimedAchievements.size() == 0 || data.claimedAchievements[0] is string)
+          && data.claimedAchievements.hasOnly(['dist_500', 'dist_2500', 'dist_10000', 'gems_3', 'gems_15', 'gems_50', 'coins_200', 'coins_2000', 'coins_10000', 'runs_5', 'score_5000', 'score_15000'])
+        ))
+        && data.schemaVersion is int
+        && data.schemaVersion >= 1
+        && data.schemaVersion <= 100
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    match /playerSaves/{userId} {
+      allow get: if isValidId(userId) && isOwner(userId);
+      allow list: if false;
+      allow delete: if false;
+
+      allow create: if isVerifiedUser()
+        && isValidId(userId)
+        && isOwner(userId)
+        && isValidPlayerSave(incoming(), userId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isVerifiedUser()
+        && isValidId(userId)
+        && isOwner(userId)
+        && isValidPlayerSave(incoming(), userId)
+        && incoming().ownerId == existing().ownerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().bestScore >= existing().bestScore
+        && incoming().unlockedIds.hasAll(existing().unlockedIds)
+        && (!('unlockedSkins' in existing()) || incoming().unlockedSkins.hasAll(existing().unlockedSkins))
+        && (!('unlockedBundles' in existing()) || incoming().unlockedBundles.hasAll(existing().unlockedBundles))
+        && (!('totalDistance' in existing()) || incoming().totalDistance >= existing().totalDistance)
+        && (!('totalGemsCollected' in existing()) || incoming().totalGemsCollected >= existing().totalGemsCollected)
+        && (!('totalGoldCollected' in existing()) || incoming().totalGoldCollected >= existing().totalGoldCollected)
+        && (!('totalRuns' in existing()) || incoming().totalRuns >= existing().totalRuns)
+        && (!('claimedAchievements' in existing()) || incoming().claimedAchievements.hasAll(existing().claimedAchievements))
+        && incoming().schemaVersion >= existing().schemaVersion
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'bestScore',
+          'totalCoins',
+          'unlockedIds',
+          'unlockedSkins',
+          'unlockedBundles',
+          'selectedCharacter',
+          'selectedSkin',
+          'selectedMap',
+          'totalDistance',
+          'totalGemsCollected',
+          'totalGoldCollected',
+          'totalRuns',
+          'claimedAchievements',
+          'schemaVersion',
+          'updatedAt'
+        ]);
+    }
+  }
+}
